@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DroneRescue AI | Flying to Save Lives</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Poppins:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ---------------- GLOBAL ---------------- */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #06070d;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* animated gradient background */
+
+        body::before {
+            content: "";
+            position: fixed;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 30%, #00eaff22, transparent),
+                radial-gradient(circle at 70% 70%, #ff00ff22, transparent);
+            animation: bgmove 20s infinite linear;
+            z-index: -2;
+        }
+
+        @keyframes bgmove {
+            0% {
+                transform: rotate(0deg)
+            }
+
+            100% {
+                transform: rotate(360deg)
+            }
+        }
+
+        /* grid background */
+
+        body::after {
+            content: "";
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(#ffffff08 1px, transparent 1px),
+                linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: -1;
+        }
+
+        /* ---------------- NAVBAR ---------------- */
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 8%;
+            position: sticky;
+            top: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+        }
+
+        .logo {
+            font-family: 'Orbitron';
+            font-size: 22px;
+            color: #00eaff;
+        }
+
+        nav ul {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: white;
+            transition: .3s;
+        }
+
+        nav a:hover {
+            color: #00eaff;
+        }
+
+        /* ---------------- HERO ---------------- */
+
+        .hero {
+            height: 95vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 10%;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron';
+            font-size: 64px;
+            background: linear-gradient(90deg, #00eaff, #ff00ff);
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            margin-top: 20px;
+            max-width: 700px;
+            margin-inline: auto;
+            color: #bbb;
+        }
+
+        /* floating particles */
+
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #00eaff;
+            border-radius: 50%;
+            animation: float 8s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0)
+            }
+
+            100% {
+                transform: translateY(-800px)
+            }
+        }
+
+        /* CTA buttons */
+
+        .cta {
+            margin-top: 40px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border-radius: 40px;
+            border: none;
+            cursor: pointer;
+            transition: .3s;
+            font-size: 14px;
+        }
+
+        .primary {
+            background: linear-gradient(45deg, #00eaff, #0077ff);
+            box-shadow: 0 0 20px #00eaff;
+        }
+
+        .secondary {
+            background: transparent;
+            border: 1px solid #00eaff;
+            color: #00eaff;
+        }
+
+        .btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 0 40px #00eaff;
+        }
+
+        /* ---------------- SECTIONS ---------------- */
+
+        section {
+            padding: 110px 10%;
+        }
+
+        .section-title {
+            font-family: 'Orbitron';
+            font-size: 38px;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        /* ---------------- CARDS ---------------- */
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 35px;
+        }
+
+        .card {
+            padding: 35px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: .4s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 0 40px #00eaff55;
+        }
+
+        .card h3 {
+            color: #00eaff;
+            margin-bottom: 10px;
+        }
+
+        /* ---------------- WORKFLOW ---------------- */
+
+        .steps {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        .step {
+            text-align: center;
+            max-width: 200px;
+        }
+
+        .circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: auto;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #00eaff, #ff00ff);
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 0 25px #00eaff;
+        }
+
+        /* ---------------- MISSION CONTROL ---------------- */
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            color: #00eaff;
+        }
+
+        .dashboard-ui {
+            background: #000;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8);
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .ui-header {
+            padding: 1rem 1.5rem;
+            background: #111;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ui-header .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #333;
+        }
+
+        .ui-main {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            height: 400px;
+        }
+
+        .ui-sidebar {
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+        }
+
+        .ui-content {
+            background: radial-gradient(circle at center, #1a1a1a, #000);
+            position: relative;
+            padding: 2rem;
+        }
+
+        .map-line {
+            position: absolute;
+            width: 2px;
+            height: 100%;
+            background: rgba(0, 234, 255, 0.15);
+            left: 50%;
+            top: 0;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        .target-box {
+            position: absolute;
+            top: 40%;
+            left: 45%;
+            width: 60px;
+            height: 60px;
+            border: 1px solid #00eaff;
+        }
+
+        .target-box::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 100%;
+            border: 1px solid #00eaff;
+            animation: pulse 2s infinite;
+        }
+
+        /* ---------------- STATS ---------------- */
+
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 80px;
+            text-align: center;
+        }
+
+        .stat h2 {
+            font-size: 50px;
+            color: #00eaff;
+        }
+
+        /* ---------------- TEAM ---------------- */
+
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: auto;
+            background: linear-gradient(45deg, #00eaff, #ff00ff);
+            box-shadow: 0 0 30px #00eaff;
+            margin-bottom: 15px;
+        }
+
+        /* ---------------- FOOTER ---------------- */
+
+        footer {
+            text-align: center;
+            padding: 50px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+        }
+
+        .social a {
+            margin: 0 10px;
+            color: #00eaff;
+            text-decoration: none;
+        }
+
+        /* ---------------- MOBILE ---------------- */
+
+        @media(max-width:768px) {
+
+            .hero h1 {
+                font-size: 40px;
+            }
+
+            nav ul {
+                display: none;
+            }
+
+            .ui-main {
+                grid-template-columns: 1fr;
+            }
+
+            .ui-sidebar {
+                display: none;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">DroneRescue AI</div>
+        <ul>
+            <li><a href="#problem">Problem</a></li>
+            <li><a href="#solution">Solution</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#impact">Impact</a></li>
+            <li><a href="#team">Team</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero">
+
+        <h1>Flying Drones to Save Lives</h1>
+
+        <p>
+            AI powered disaster management platform using autonomous drones to detect victims,
+            deliver real-time data, and coordinate rescue missions.
+        </p>
+
+        <div class="cta">
+            <button class="btn primary">Try Demo</button>
+            <button class="btn secondary">View Dashboard</button>
+        </div>
+
+    </section>
+
+    <section id="problem">
+
+        <h2 class="section-title">Disaster Challenges</h2>
+
+        <div class="grid">
+
+            <div class="card">
+                <h3>Communication Failure</h3>
+                <p>Disasters destroy communication infrastructure.</p>
+            </div>
+
+            <div class="card">
+                <h3>Delayed Rescue</h3>
+                <p>Ground teams cannot reach blocked areas.</p>
+            </div>
+
+            <div class="card">
+                <h3>Lack of Data</h3>
+                <p>Authorities lack real-time information.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section id="solution">
+
+        <h2 class="section-title">Drone Rescue Workflow</h2>
+
+        <div class="steps">
+
+            <div class="step">
+                <div class="circle">1</div>
+                <p>Disaster Alert</p>
+            </div>
+
+            <div class="step">
+                <div class="circle">2</div>
+                <p>Drone Deployment</p>
+            </div>
+
+            <div class="step">
+                <div class="circle">3</div>
+                <p>Live Data Capture</p>
+            </div>
+
+            <div class="step">
+                <div class="circle">4</div>
+                <p>Command Center Analysis</p>
+            </div>
+
+            <div class="step">
+                <div class="circle">5</div>
+                <p>Rescue Operations</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section id="features">
+
+        <h2 class="section-title">Mission Control Interface</h2>
+
+        <div class="dashboard-ui">
+            <div class="ui-header">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <span class="mono" style="margin-left: auto;">Live Feed: Sector 7G - Active Rescue</span>
+            </div>
+
+            <div class="ui-main">
+                <div class="ui-sidebar">
+                    <div class="mono" style="margin-bottom: 1rem;">Drone Status</div>
+                    <div style="font-size: 0.8rem; margin-bottom: 2rem;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom: 5px;">
+                            <span>DR-01 (Search)</span><span style="color: #00eaff;">ACTIVE</span>
+                        </div>
+                        <div style="width: 100%; height: 2px; background: #222;">
+                            <div style="width: 80%; height: 100%; background: #00eaff;"></div>
+                        </div>
+                    </div>
+                    <div style="font-size: 0.8rem;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom: 5px;">
+                            <span>DR-02 (Relay)</span><span style="color: #00eaff;">ACTIVE</span>
+                        </div>
+                        <div style="width: 100%; height: 2px; background: #222;">
+                            <div style="width: 45%; height: 100%; background: #00eaff;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ui-content">
+                    <div class="map-line"></div>
+                    <div class="map-line" style="transform: rotate(90deg);"></div>
+                    <div class="target-box"></div>
+                    <span class="mono" style="position: absolute; top: 35%; left: 46%; font-size: 0.6rem;">VICTIM
+                        DETECTED 98.4%</span>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section>
+
+        <h2 class="section-title">Core Features</h2>
+
+        <div class="grid">
+
+            <div class="card">
+                <h3>AI Victim Detection</h3>
+                <p>Computer vision identifies trapped victims.</p>
+            </div>
+
+            <div class="card">
+                <h3>Live Drone Feed</h3>
+                <p>Real-time surveillance and disaster mapping.</p>
+            </div>
+
+            <div class="card">
+                <h3>Communication Relay</h3>
+                <p>Drones act as temporary network towers.</p>
+            </div>
+
+            <div class="card">
+                <h3>Environmental Sensors</h3>
+                <p>Detect fire, gas leaks and hazardous zones.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section id="impact">
+
+        <h2 class="section-title">Impact</h2>
+
+        <div class="stats">
+
+            <div class="stat">
+                <h2 data-target="10">0</h2>
+                <p>Faster Rescue</p>
+            </div>
+
+            <div class="stat">
+                <h2 data-target="25">0</h2>
+                <p>Drone Cost / hr</p>
+            </div>
+
+            <div class="stat">
+                <h2 data-target="80">0</h2>
+                <p>Better Awareness</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section id="team">
+
+        <h2 class="section-title">Our Team</h2>
+
+        <div class="grid">
+
+            <div class="card">
+                <div class="avatar"></div>
+                <h3>Anmol Kumar</h3>
+                <p>AI Developer</p>
+            </div>
+
+            <div class="card">
+                <div class="avatar"></div>
+                <h3>Bubai Model</h3>
+                <p>Drone Systems</p>
+            </div>
+
+            <div class="card">
+                <div class="avatar"></div>
+                <h3>Aman Singh</h3>
+                <p>Backend Developer</p>
+            </div>
+
+            <div class="card">
+                <div class="avatar"></div>
+                <h3>Alex Verma</h3>
+                <p>Frontend Developer</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <footer>
+
+        <p>DroneRescue AI © 2026</p>
+
+        <div class="social">
+            <a href="#">GitHub</a>
+            <a href="#">LinkedIn</a>
+            <a href="#">Contact</a>
+        </div>
+
+    </footer>
+
+    <script>
+
+        /* animated counters */
+
+        const counters = document.querySelectorAll("[data-target]");
+
+        const animate = () => {
+            counters.forEach(counter => {
+                const target = +counter.dataset.target;
+                const count = +counter.innerText;
+                const increment = target / 100;
+
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + increment);
+                    setTimeout(animate, 20);
+                }
+            });
+        };
+
+        animate();
+
+        /* floating particles */
+
+        for (let i = 0; i < 40; i++) {
+            let p = document.createElement("div");
+            p.className = "particle";
+            p.style.left = Math.random() * 100 + "%";
+            p.style.top = Math.random() * 100 + "%";
+            p.style.animationDuration = 5 + Math.random() * 10 + "s";
+            document.body.appendChild(p);
+        }
+
+    </script>
+
+</body>
+
+</html>
